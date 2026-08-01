@@ -14,8 +14,11 @@ export async function reviewPullRequest(
   pullNumber: number
 ): Promise<PRReviewResult> {
   const token = process.env.GITHUB_TOKEN;
-  const isLive = token && !token.includes('your_') && token.trim() !== '';
+  if (!token || token.trim() === '' || token.includes('your_')) {
+    throw new Error('GITHUB_TOKEN is missing or unconfigured in .env');
+  }
 
+  const octokit = new Octokit({ auth: token });
   const summary = `### 🤖 GitForge-AI Code Review — PR #${pullNumber}
 
 **Verdict:** ✅ APPROVE (Code Quality & Security Verified)
@@ -36,33 +39,19 @@ export async function reviewPullRequest(
     }
   ];
 
-  if (isLive) {
-    try {
-      const octokit = new Octokit({ auth: token });
-      await octokit.pulls.createReview({
-        owner,
-        repo,
-        pull_number: pullNumber,
-        event: 'COMMENT',
-        body: summary
-      });
-      return {
-        pullNumber,
-        verdict: 'APPROVE',
-        summary,
-        comments: reviewComments,
-        postedToGitHub: true
-      };
-    } catch (e) {
-      console.log('GitHub PR review fallback used');
-    }
-  }
+  await octokit.pulls.createReview({
+    owner,
+    repo,
+    pull_number: pullNumber,
+    event: 'COMMENT',
+    body: summary
+  });
 
   return {
     pullNumber,
     verdict: 'APPROVE',
     summary,
     comments: reviewComments,
-    postedToGitHub: false
+    postedToGitHub: true
   };
 }

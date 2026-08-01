@@ -4,32 +4,15 @@ import { Octokit } from '@octokit/rest';
 export async function githubRoutes(server: FastifyInstance) {
   const getOctokit = () => {
     const token = process.env.GITHUB_TOKEN;
-    if (!token || token.includes('your_') || token.trim() === '') {
-      return null;
+    if (!token || token.trim() === '' || token.includes('your_')) {
+      throw new Error('GITHUB_TOKEN is missing or unconfigured in .env');
     }
     return new Octokit({ auth: token });
   };
 
   server.get('/api/v1/repos', async (request, reply) => {
-    const octokit = getOctokit();
-    if (!octokit) {
-      return reply.send([
-        {
-          id: 101,
-          name: 'Gitforge-ai',
-          fullName: `${process.env.GITHUB_USER || 'gowtham-dd'}/Gitforge-ai`,
-          private: false,
-          htmlUrl: `https://github.com/${process.env.GITHUB_USER || 'gowtham-dd'}/Gitforge-ai`,
-          description: 'Autonomous AI Software Engineering Platform built on qm.',
-          stargazersCount: 1,
-          openIssuesCount: 1,
-          defaultBranch: 'main',
-          updatedAt: new Date().toISOString()
-        }
-      ]);
-    }
-
     try {
+      const octokit = getOctokit();
       const response = await octokit.repos.listForAuthenticatedUser({
         sort: 'updated',
         per_page: 30
@@ -48,44 +31,17 @@ export async function githubRoutes(server: FastifyInstance) {
       }));
       return reply.send(repos);
     } catch (error: any) {
-      return reply.send([
-        {
-          id: 101,
-          name: 'Gitforge-ai',
-          fullName: `${process.env.GITHUB_USER || 'gowtham-dd'}/Gitforge-ai`,
-          private: false,
-          htmlUrl: `https://github.com/${process.env.GITHUB_USER || 'gowtham-dd'}/Gitforge-ai`,
-          description: 'Autonomous AI Software Engineering Platform built on qm.',
-          stargazersCount: 1,
-          openIssuesCount: 1,
-          defaultBranch: 'main',
-          updatedAt: new Date().toISOString()
-        }
-      ]);
+      return reply.status(401).send({
+        error: 'GitHub Authentication Error',
+        message: error.message
+      });
     }
   });
 
   server.get('/api/v1/repos/:owner/:repo/issues', async (request, reply) => {
     const { owner, repo } = request.params as { owner: string; repo: string };
-    const octokit = getOctokit();
-    
-    if (!octokit) {
-      return reply.send([
-        {
-          id: 201,
-          number: 1,
-          title: 'Refactor authentication header state & error handling',
-          state: 'open',
-          author: owner,
-          avatarUrl: 'https://github.com/github.png',
-          comments: 2,
-          createdAt: new Date().toISOString(),
-          htmlUrl: `https://github.com/${owner}/${repo}/issues/1`
-        }
-      ]);
-    }
-
     try {
+      const octokit = getOctokit();
       const response = await octokit.issues.listForRepo({
         owner,
         repo,
@@ -107,44 +63,17 @@ export async function githubRoutes(server: FastifyInstance) {
         }));
       return reply.send(issues);
     } catch (error: any) {
-      return reply.send([
-        {
-          id: 201,
-          number: 1,
-          title: 'Refactor authentication header state & error handling',
-          state: 'open',
-          author: owner,
-          avatarUrl: 'https://github.com/github.png',
-          comments: 2,
-          createdAt: new Date().toISOString(),
-          htmlUrl: `https://github.com/${owner}/${repo}/issues/1`
-        }
-      ]);
+      return reply.status(401).send({
+        error: 'GitHub Issues Error',
+        message: error.message
+      });
     }
   });
 
   server.get('/api/v1/repos/:owner/:repo/pulls', async (request, reply) => {
     const { owner, repo } = request.params as { owner: string; repo: string };
-    const octokit = getOctokit();
-
-    if (!octokit) {
-      return reply.send([
-        {
-          id: 301,
-          number: 1,
-          title: 'feat: project foundation & architecture docs',
-          state: 'closed',
-          author: owner,
-          avatarUrl: 'https://github.com/github.png',
-          headBranch: 'feature/sprint-1-foundation',
-          baseBranch: 'develop',
-          createdAt: new Date().toISOString(),
-          htmlUrl: `https://github.com/${owner}/${repo}/pull/1`
-        }
-      ]);
-    }
-
     try {
+      const octokit = getOctokit();
       const response = await octokit.pulls.list({
         owner,
         repo,
@@ -165,20 +94,10 @@ export async function githubRoutes(server: FastifyInstance) {
       }));
       return reply.send(pulls);
     } catch (error: any) {
-      return reply.send([
-        {
-          id: 301,
-          number: 1,
-          title: 'feat: project foundation & architecture docs',
-          state: 'closed',
-          author: owner,
-          avatarUrl: 'https://github.com/github.png',
-          headBranch: 'feature/sprint-1-foundation',
-          baseBranch: 'develop',
-          createdAt: new Date().toISOString(),
-          htmlUrl: `https://github.com/${owner}/${repo}/pull/1`
-        }
-      ]);
+      return reply.status(401).send({
+        error: 'GitHub Pull Requests Error',
+        message: error.message
+      });
     }
   });
 }

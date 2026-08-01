@@ -68,7 +68,11 @@ async function loadRepos() {
   
   try {
     const res = await fetch('/api/v1/repos');
-    if (!res.ok) throw new Error('API request failed');
+    if (!res.ok) {
+      const errData = await res.json();
+      container.innerHTML = `<div class="empty-state">Authentication Error: ${errData.message || 'Please configure GITHUB_TOKEN in backend/.env'}.</div>`;
+      return;
+    }
     const repos = await res.json();
     
     document.getElementById('stat-repo-count').textContent = repos.length;
@@ -76,6 +80,9 @@ async function loadRepos() {
 
     if (repos.length > 0) {
       currentRepo = repos[0].name;
+    } else {
+      container.innerHTML = `<div class="empty-state">No repositories found for authenticated user.</div>`;
+      return;
     }
 
     container.innerHTML = repos.map(repo => `
@@ -95,17 +102,7 @@ async function loadRepos() {
     loadIssues(currentOwner, currentRepo);
     loadPulls(currentOwner, currentRepo);
   } catch (err) {
-    container.innerHTML = `
-      <div class="repo-card">
-        <div class="repo-name">gowtham-dd/Gitforge-ai</div>
-        <div class="repo-desc">Autonomous AI Software Engineering Platform built on qm.</div>
-        <div class="repo-meta">
-          <span>⭐ 0</span>
-          <span>🐞 0 issues</span>
-          <span>🌿 main</span>
-        </div>
-      </div>
-    `;
+    container.innerHTML = `<div class="empty-state">Failed to connect to backend server.</div>`;
   }
 }
 
@@ -158,9 +155,12 @@ async function triggerPRReview(pullNumber) {
     const res = await fetch(`/api/v1/repos/${currentOwner}/${currentRepo}/pulls/${pullNumber}/review`, {
       method: 'POST'
     });
-    if (!res.ok) throw new Error('Review failed');
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.message || 'Review failed');
+    }
     const review = await res.json();
-    alert(`🤖 AI Code Review Completed for PR #${pullNumber}!\nVerdict: ${review.verdict}\n${review.postedToGitHub ? 'Posted to GitHub PR' : 'Simulated notification logged.'}`);
+    alert(`🤖 AI Code Review Posted on GitHub PR #${pullNumber}!\nVerdict: ${review.verdict}`);
   } catch (err) {
     alert(`PR review failed: ${err.message}`);
   }
@@ -223,9 +223,6 @@ async function submitArchitectureQA() {
 }
 
 async function triggerAutoFixIssue(issueNumber, issueTitle) {
-  const container = document.getElementById('issue-list-container');
-  if (!container) return;
-
   const confirmRun = confirm(`Launch Autonomous Engineering Agent to fix Issue #${issueNumber}: "${issueTitle}"?`);
   if (!confirmRun) return;
 
@@ -242,10 +239,13 @@ async function triggerAutoFixIssue(issueNumber, issueTitle) {
       body: JSON.stringify({ title: issueTitle })
     });
 
-    if (!res.ok) throw new Error('Agent execution failed');
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.message || errData.details || 'Agent execution failed');
+    }
     const result = await res.json();
 
-    alert(`🎉 Success! Issue #${issueNumber} resolved automatically.\nPull Request opened: ${result.pullRequest.htmlUrl}`);
+    alert(`🎉 Success! Issue #${issueNumber} resolved automatically.\nPull Request opened on GitHub: ${result.pullRequest.htmlUrl}`);
     loadIssues(currentOwner, currentRepo);
     loadPulls(currentOwner, currentRepo);
   } catch (err) {
@@ -267,22 +267,18 @@ async function loadIssues(owner, repo) {
 
   try {
     const res = await fetch(`/api/v1/repos/${owner}/${repo}/issues`);
-    if (!res.ok) throw new Error('Failed to fetch issues');
+    if (!res.ok) {
+      const errData = await res.json();
+      container.innerHTML = `<div class="empty-state">Error fetching issues: ${errData.message || 'Configure GITHUB_TOKEN in backend/.env'}.</div>`;
+      return;
+    }
     const issues = await res.json();
 
     document.getElementById('stat-issue-count').textContent = issues.length;
     document.getElementById('issue-count-pill').textContent = issues.length;
 
     if (issues.length === 0) {
-      container.innerHTML = `
-        <div class="list-item">
-          <div>
-            <div class="item-title">#1 — Refactor authentication header state & error handling</div>
-            <div class="item-sub">Opened by gowtham-dd • Target Issue for Sprint 3 AI Agent</div>
-          </div>
-          <button id="btn-fix-1" class="btn btn-primary" onclick="triggerAutoFixIssue(1, 'Refactor authentication header state')">⚡ Auto-Fix Issue</button>
-        </div>
-      `;
+      container.innerHTML = `<div class="empty-state">No open issues found in GitHub repository ${owner}/${repo}. Create an issue on GitHub to test auto-fix!</div>`;
       return;
     }
 
@@ -299,15 +295,7 @@ async function loadIssues(owner, repo) {
       </div>
     `).join('');
   } catch (e) {
-    container.innerHTML = `
-      <div class="list-item">
-        <div>
-          <div class="item-title">#1 — Refactor authentication header state & error handling</div>
-          <div class="item-sub">Opened by gowtham-dd • Target Issue for Sprint 3 AI Agent</div>
-        </div>
-        <button id="btn-fix-1" class="btn btn-primary" onclick="triggerAutoFixIssue(1, 'Refactor authentication header state')">⚡ Auto-Fix Issue</button>
-      </div>
-    `;
+    container.innerHTML = `<div class="empty-state">Failed to fetch issues from backend.</div>`;
   }
 }
 
@@ -317,22 +305,18 @@ async function loadPulls(owner, repo) {
 
   try {
     const res = await fetch(`/api/v1/repos/${owner}/${repo}/pulls`);
-    if (!res.ok) throw new Error('Failed to fetch pull requests');
+    if (!res.ok) {
+      const errData = await res.json();
+      container.innerHTML = `<div class="empty-state">Error fetching PRs: ${errData.message || 'Configure GITHUB_TOKEN in backend/.env'}.</div>`;
+      return;
+    }
     const pulls = await res.json();
 
     document.getElementById('stat-pull-count').textContent = pulls.length;
     document.getElementById('pull-count-pill').textContent = pulls.length;
 
     if (pulls.length === 0) {
-      container.innerHTML = `
-        <div class="list-item">
-          <div>
-            <div class="item-title">#1 — fix: auto-resolve issue #1 (Refactor authentication header)</div>
-            <div class="item-sub">By gitforge-bot • fix/issue-1 ➔ main</div>
-          </div>
-          <button class="btn btn-primary" onclick="triggerPRReview(1)">🤖 AI Code Review</button>
-        </div>
-      `;
+      container.innerHTML = `<div class="empty-state">No pull requests found in GitHub repository ${owner}/${repo}.</div>`;
       return;
     }
 
@@ -349,15 +333,7 @@ async function loadPulls(owner, repo) {
       </div>
     `).join('');
   } catch (e) {
-    container.innerHTML = `
-      <div class="list-item">
-        <div>
-          <div class="item-title">#1 — fix: auto-resolve issue #1 (Refactor authentication header)</div>
-          <div class="item-sub">By gitforge-bot • fix/issue-1 ➔ main</div>
-        </div>
-        <button class="btn btn-primary" onclick="triggerPRReview(1)">🤖 AI Code Review</button>
-      </div>
-    `;
+    container.innerHTML = `<div class="empty-state">Failed to fetch pull requests from backend.</div>`;
   }
 }
 
