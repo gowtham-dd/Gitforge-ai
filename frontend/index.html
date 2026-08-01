@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitForge-AI — Autonomous AI Engineering Platform</title>
+  <meta name="description" content="Autonomous AI Engineering Platform connecting GitHub repos, issues, PRs, and intelligent coding agents.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <span class="brand-title">GitForge-AI</span>
+          <span class="brand-subtitle">Autonomous Core</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button id="nav-dashboard" class="nav-item active" onclick="switchTab('dashboard')">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button id="nav-repos" class="nav-item" onclick="switchTab('repos')">
+          <span class="nav-icon">📦</span>
+          <span>Repositories</span>
+        </button>
+        <button id="nav-issues" class="nav-item" onclick="switchTab('issues')">
+          <span class="nav-icon">🐞</span>
+          <span>Issues</span>
+        </button>
+        <button id="nav-pulls" class="nav-item" onclick="switchTab('pulls')">
+          <span class="nav-icon">🔄</span>
+          <span>Pull Requests</span>
+        </button>
+        <button id="nav-docs" class="nav-item" onclick="switchTab('docs')">
+          <span class="nav-icon">📄</span>
+          <span>Docs & Specs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="auth-card" id="auth-status-card">
+          <div class="auth-indicator connected"></div>
+          <div class="auth-info">
+            <span class="auth-user" id="auth-user-name">gowtham-dd</span>
+            <span class="auth-status-text">GitHub Connected</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-title-area">
+          <h1 id="page-title">Dashboard Overview</h1>
+          <p id="page-subtitle" class="subtitle">Sprint 1 Foundation — Repository & Issue Intelligence Portal</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-refresh" class="btn btn-secondary" onclick="refreshData()">
+            <span>↻</span> Refresh
+          </button>
+          <a id="btn-connect-gh" href="/api/v1/auth/github" class="btn btn-primary">
+            <span>🔌</span> Reconnect GitHub
+          </a>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Repositories</span>
+            <span class="stat-badge">Active</span>
+          </div>
+          <div class="stat-value" id="stat-repo-count">1</div>
+          <div class="stat-footer">Connected GitHub Repositories</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Open Issues</span>
+            <span class="stat-badge warning">Pending</span>
+          </div>
+          <div class="stat-value" id="stat-issue-count">0</div>
+          <div class="stat-footer">Targeted for Sprint 3 AI Fixes</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Pull Requests</span>
+            <span class="stat-badge success">Tracked</span>
+          </div>
+          <div class="stat-value" id="stat-pull-count">0</div>
+          <div class="stat-footer">Open & Closed Agent PRs</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Agent Engine</span>
+            <span class="stat-badge info">QM Core</span>
+          </div>
+          <div class="stat-value">Ready</div>
+          <div class="stat-footer">Autonomous Execution Active</div>
+        </div>
+      </div>
+
+      <section id="section-repos" class="content-section active">
+        <div class="section-header">
+          <h2>Connected Repositories</h2>
+          <span class="count-pill" id="repo-count-pill">1</span>
+        </div>
+        <div class="repo-grid" id="repo-grid-container">
+          <div class="loading-state">Loading repositories...</div>
+        </div>
+      </section>
+
+      <section id="section-issues" class="content-section">
+        <div class="section-header">
+          <h2>Open Issues</h2>
+          <span class="count-pill" id="issue-count-pill">0</span>
+        </div>
+        <div class="list-container" id="issue-list-container">
+          <div class="empty-state">Select a repository to view open issues.</div>
+        </div>
+      </section>
+
+      <section id="section-pulls" class="content-section">
+        <div class="section-header">
+          <h2>Pull Requests</h2>
+          <span class="count-pill" id="pull-count-pill">0</span>
+        </div>
+        <div class="list-container" id="pull-list-container">
+          <div class="empty-state">Select a repository to view pull requests.</div>
+        </div>
+      </section>
+
+      <section id="section-docs" class="content-section">
+        <div class="section-header">
+          <h2>Foundation Specifications</h2>
+        </div>
+        <div class="docs-grid">
+          <a href="/docs/PRD.md" target="_blank" class="doc-card">
+            <div class="doc-icon">📄</div>
+            <div class="doc-meta">
+              <h3>Product Requirement Document</h3>
+              <p>Vision, personas, epics, and target metrics.</p>
+            </div>
+          </a>
+          <a href="/docs/Architecture.md" target="_blank" class="doc-card">
+            <div class="doc-icon">🏗️</div>
+            <div class="doc-meta">
+              <h3>System Architecture</h3>
+              <p>QM engine, PostgreSQL, HNSW vector memory design.</p>
+            </div>
+          </a>
+          <a href="/docs/Roadmap.md" target="_blank" class="doc-card">
+            <div class="doc-icon">🗺️</div>
+            <div class="doc-meta">
+              <h3>Sprint Roadmap</h3>
+              <p>4-Sprint Master plan and Definition of Done.</p>
+            </div>
+          </a>
+          <a href="/docs/Sprint-1.md" target="_blank" class="doc-card">
+            <div class="doc-icon">📋</div>
+            <div class="doc-meta">
+              <h3>Sprint 1 Backlog</h3>
+              <p>Infrastructure, OAuth, GitHub portal & UI tasks.</p>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

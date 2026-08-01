@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: gitforge-ai
+    env: docker
+    dockerfilePath: deployment/Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
