@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { healthRoutes } from './routes/health.js';
 import { authRoutes } from './routes/auth.js';
 import { githubRoutes } from './routes/github.js';
+import { qaRoutes } from './routes/qa.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,6 +29,7 @@ await server.register(fastifyStatic, {
 await server.register(healthRoutes);
 await server.register(authRoutes);
 await server.register(githubRoutes);
+await server.register(qaRoutes);
 
 const port = parseInt(process.env.PORT || '3000', 10);
 const host = process.env.HOST || '0.0.0.0';

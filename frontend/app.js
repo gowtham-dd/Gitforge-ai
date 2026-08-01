@@ -20,6 +20,10 @@ function switchTab(tabName) {
     if (titleElem) titleElem.textContent = 'Connected Repositories';
     const sec = document.getElementById('section-repos');
     if (sec) sec.classList.add('active');
+  } else if (tabName === 'qa') {
+    if (titleElem) titleElem.textContent = 'Repository Intelligence (Q&A)';
+    const sec = document.getElementById('section-qa');
+    if (sec) sec.classList.add('active');
   } else if (tabName === 'issues') {
     if (titleElem) titleElem.textContent = 'Repository Issues';
     const sec = document.getElementById('section-issues');
@@ -98,6 +102,66 @@ async function loadRepos() {
       </div>
     `;
   }
+}
+
+async function submitArchitectureQA() {
+  const inputElem = document.getElementById('qa-input-query');
+  const responseArea = document.getElementById('qa-response-area');
+  if (!inputElem || !responseArea) return;
+
+  const query = inputElem.value.trim() || 'Explain architecture and entry points';
+  responseArea.innerHTML = `<div class="loading-state">Analyzing codebase & searching vector memory...</div>`;
+
+  try {
+    const res = await fetch(`/api/v1/repos/${currentOwner}/${currentRepo}/qa`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query })
+    });
+
+    if (!res.ok) throw new Error('QA request failed');
+    const data = await res.json();
+
+    responseArea.innerHTML = `
+      <div class="qa-response-card">
+        <h3>Architecture Summary: ${data.repo}</h3>
+        <p style="margin-top:8px; color: var(--text-secondary);">${data.explanation}</p>
+        
+        <div class="qa-grid">
+          <div class="qa-box">
+            <div class="qa-box-title">Framework</div>
+            <div class="qa-box-val">${data.framework}</div>
+          </div>
+          <div class="qa-box">
+            <div class="qa-box-title">Database & Memory</div>
+            <div class="qa-box-val">${data.database}</div>
+          </div>
+          <div class="qa-box">
+            <div class="qa-box-title">Entry Points</div>
+            <div class="qa-box-val">${data.entryPoints.join(', ')}</div>
+          </div>
+          <div class="qa-box">
+            <div class="qa-box-title">Core APIs</div>
+            <div class="qa-box-val">${data.importantApis.join(', ')}</div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:16px;">Relevant Code Snippets</h4>
+        ${data.relevantSnippets.map(s => `
+          <div style="margin-top:8px;">
+            <div style="font-size:12px; color: #a5b4fc; font-weight:600;">${s.filePath} (${s.lines})</div>
+            <div class="snippet-block">${escapeHtml(s.snippet)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch (e) {
+    responseArea.innerHTML = `<div class="empty-state">Failed to query repository architecture.</div>`;
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 async function loadIssues(owner, repo) {

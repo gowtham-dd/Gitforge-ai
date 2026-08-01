@@ -30,6 +30,10 @@
           <span class="nav-icon">📦</span>
           <span>Repositories</span>
         </button>
+        <button id="nav-qa" class="nav-item" onclick="switchTab('qa')">
+          <span class="nav-icon">🧠</span>
+          <span>Repo Intelligence</span>
+        </button>
         <button id="nav-issues" class="nav-item" onclick="switchTab('issues')">
           <span class="nav-icon">🐞</span>
           <span>Issues</span>
@@ -59,7 +63,7 @@
       <header class="top-header">
         <div class="header-title-area">
           <h1 id="page-title">Dashboard Overview</h1>
-          <p id="page-subtitle" class="subtitle">Sprint 1 Foundation — Repository & Issue Intelligence Portal</p>
+          <p id="page-subtitle" class="subtitle">Sprint 2 — Repository Intelligence & Vector Q&A</p>
         </div>
         <div class="header-actions">
           <button id="btn-refresh" class="btn btn-secondary" onclick="refreshData()">
@@ -83,20 +87,20 @@
 
         <div class="stat-card">
           <div class="stat-header">
+            <span class="stat-title">Vector Memory</span>
+            <span class="stat-badge info">pgvector</span>
+          </div>
+          <div class="stat-value" id="stat-memory-count">Indexed</div>
+          <div class="stat-footer">Code Chunks Indexed</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
             <span class="stat-title">Open Issues</span>
             <span class="stat-badge warning">Pending</span>
           </div>
           <div class="stat-value" id="stat-issue-count">0</div>
           <div class="stat-footer">Targeted for Sprint 3 AI Fixes</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-header">
-            <span class="stat-title">Pull Requests</span>
-            <span class="stat-badge success">Tracked</span>
-          </div>
-          <div class="stat-value" id="stat-pull-count">0</div>
-          <div class="stat-footer">Open & Closed Agent PRs</div>
         </div>
 
         <div class="stat-card">
@@ -116,6 +120,22 @@
         </div>
         <div class="repo-grid" id="repo-grid-container">
           <div class="loading-state">Loading repositories...</div>
+        </div>
+      </section>
+
+      <section id="section-qa" class="content-section">
+        <div class="section-header">
+          <h2>Repository Intelligence (Q&A)</h2>
+          <span class="count-pill">Sprint 2</span>
+        </div>
+        <div class="qa-container">
+          <div class="qa-input-box">
+            <input type="text" id="qa-input-query" class="qa-input" placeholder="e.g. Explain architecture, entry points, and folder structure..." value="Explain architecture and entry points">
+            <button id="btn-submit-qa" class="btn btn-primary" onclick="submitArchitectureQA()">Ask AI Engine</button>
+          </div>
+          <div id="qa-response-area" class="qa-response-box">
+            <div class="empty-state">Click "Ask AI Engine" to generate an architectural breakdown of the codebase.</div>
+          </div>
         </div>
       </section>
 
@@ -165,11 +185,11 @@
               <p>4-Sprint Master plan and Definition of Done.</p>
             </div>
           </a>
-          <a href="/docs/Sprint-1.md" target="_blank" class="doc-card">
+          <a href="/docs/Sprint-2.md" target="_blank" class="doc-card">
             <div class="doc-icon">📋</div>
             <div class="doc-meta">
-              <h3>Sprint 1 Backlog</h3>
-              <p>Infrastructure, OAuth, GitHub portal & UI tasks.</p>
+              <h3>Sprint 2 Backlog</h3>
+              <p>Repo Intelligence, vector memory, Q&A engine.</p>
             </div>
           </a>
         </div>
