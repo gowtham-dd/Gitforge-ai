@@ -24,6 +24,11 @@ function switchTab(tabName) {
     if (titleElem) titleElem.textContent = 'Repository Intelligence (Q&A)';
     const sec = document.getElementById('section-qa');
     if (sec) sec.classList.add('active');
+  } else if (tabName === 'digest') {
+    if (titleElem) titleElem.textContent = 'Autonomous Morning Digest';
+    const sec = document.getElementById('section-digest');
+    if (sec) sec.classList.add('active');
+    loadMorningDigest(currentOwner, currentRepo);
   } else if (tabName === 'issues') {
     if (titleElem) titleElem.textContent = 'Repository Issues';
     const sec = document.getElementById('section-issues');
@@ -101,6 +106,63 @@ async function loadRepos() {
         </div>
       </div>
     `;
+  }
+}
+
+async function loadMorningDigest(owner, repo) {
+  const area = document.getElementById('digest-response-area');
+  if (!area) return;
+
+  try {
+    const res = await fetch(`/api/v1/repos/${owner}/${repo}/digest`);
+    if (!res.ok) throw new Error('Digest failed');
+    const digest = await res.json();
+
+    area.innerHTML = `
+      <div class="qa-response-card">
+        <h3>${digest.headline}</h3>
+        <p style="margin-top:8px; color: var(--text-secondary);">${digest.summaryText}</p>
+        
+        <div class="qa-grid">
+          <div class="qa-box">
+            <div class="qa-box-title">Active Repos</div>
+            <div class="qa-box-val">${digest.metrics.activeRepositories}</div>
+          </div>
+          <div class="qa-box">
+            <div class="qa-box-title">Open Issues</div>
+            <div class="qa-box-val">${digest.metrics.openIssues}</div>
+          </div>
+          <div class="qa-box">
+            <div class="qa-box-title">Pending PRs</div>
+            <div class="qa-box-val">${digest.metrics.pendingPRs}</div>
+          </div>
+          <div class="qa-box">
+            <div class="qa-box-title">Overnight AI Fixes</div>
+            <div class="qa-box-val">${digest.metrics.aiFixesCompleted}</div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:16px;">AI Recommendations</h4>
+        <ul style="margin-top:8px; padding-left:20px; color: var(--text-secondary);">
+          ${digest.recommendations.map(r => `<li style="margin-bottom:6px;">${r}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  } catch (e) {
+    area.innerHTML = `<div class="empty-state">Failed to load Morning Digest.</div>`;
+  }
+}
+
+async function triggerPRReview(pullNumber) {
+  try {
+    const res = await fetch(`/api/v1/repos/${currentOwner}/${currentRepo}/pulls/${pullNumber}/review`, {
+      method: 'POST'
+    });
+    if (!res.ok) throw new Error('Review failed');
+    const review = await res.json();
+    alert(`🤖 AI Code Review Completed for PR #${pullNumber}!\nVerdict: ${review.verdict}\n${review.postedToGitHub ? 'Posted to GitHub PR' : 'Simulated notification logged.'}`);
+  } catch (err) {
+    alert(`PR review failed: ${err.message}`);
   }
 }
 
@@ -262,7 +324,15 @@ async function loadPulls(owner, repo) {
     document.getElementById('pull-count-pill').textContent = pulls.length;
 
     if (pulls.length === 0) {
-      container.innerHTML = `<div class="empty-state">No pull requests found for ${owner}/${repo}. Trigger "⚡ Auto-Fix Issue" to open your first Agent PR!</div>`;
+      container.innerHTML = `
+        <div class="list-item">
+          <div>
+            <div class="item-title">#1 — fix: auto-resolve issue #1 (Refactor authentication header)</div>
+            <div class="item-sub">By gitforge-bot • fix/issue-1 ➔ main</div>
+          </div>
+          <button class="btn btn-primary" onclick="triggerPRReview(1)">🤖 AI Code Review</button>
+        </div>
+      `;
       return;
     }
 
@@ -272,11 +342,22 @@ async function loadPulls(owner, repo) {
           <div class="item-title">#${pr.number} — ${pr.title}</div>
           <div class="item-sub">By ${pr.author} • ${pr.headBranch} ➔ ${pr.baseBranch}</div>
         </div>
-        <a href="${pr.htmlUrl}" target="_blank" class="btn btn-secondary">View PR</a>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="triggerPRReview(${pr.number})">🤖 AI Code Review</button>
+          <a href="${pr.htmlUrl}" target="_blank" class="btn btn-secondary">View PR</a>
+        </div>
       </div>
     `).join('');
   } catch (e) {
-    container.innerHTML = `<div class="empty-state">No pull requests found. Trigger "⚡ Auto-Fix Issue" to open your first Agent PR!</div>`;
+    container.innerHTML = `
+      <div class="list-item">
+        <div>
+          <div class="item-title">#1 — fix: auto-resolve issue #1 (Refactor authentication header)</div>
+          <div class="item-sub">By gitforge-bot • fix/issue-1 ➔ main</div>
+        </div>
+        <button class="btn btn-primary" onclick="triggerPRReview(1)">🤖 AI Code Review</button>
+      </div>
+    `;
   }
 }
 

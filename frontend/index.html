@@ -34,6 +34,10 @@
           <span class="nav-icon">🧠</span>
           <span>Repo Intelligence</span>
         </button>
+        <button id="nav-digest" class="nav-item" onclick="switchTab('digest')">
+          <span class="nav-icon">🌅</span>
+          <span>Morning Digest</span>
+        </button>
         <button id="nav-issues" class="nav-item" onclick="switchTab('issues')">
           <span class="nav-icon">🐞</span>
           <span>Issues</span>
@@ -63,7 +67,7 @@
       <header class="top-header">
         <div class="header-title-area">
           <h1 id="page-title">Dashboard Overview</h1>
-          <p id="page-subtitle" class="subtitle">Sprint 3 — Autonomous Engineering Agent (Issue -> Fix -> Test -> PR)</p>
+          <p id="page-subtitle" class="subtitle">Sprint 4 — Background Autonomy & Executive Digest</p>
         </div>
         <div class="header-actions">
           <button id="btn-refresh" class="btn btn-secondary" onclick="refreshData()">
@@ -109,7 +113,7 @@
             <span class="stat-badge success">Autonomous</span>
           </div>
           <div class="stat-value">Active</div>
-          <div class="stat-footer">Issue ➔ PR Solver Online</div>
+          <div class="stat-footer">Background Autonomy Active</div>
         </div>
       </div>
 
@@ -136,6 +140,16 @@
           <div id="qa-response-area" class="qa-response-box">
             <div class="empty-state">Click "Ask AI Engine" to generate an architectural breakdown of the codebase.</div>
           </div>
+        </div>
+      </section>
+
+      <section id="section-digest" class="content-section">
+        <div class="section-header">
+          <h2>Autonomous Morning Digest</h2>
+          <span class="count-pill">Sprint 4</span>
+        </div>
+        <div id="digest-response-area" class="qa-container">
+          <div class="loading-state">Loading daily executive summary...</div>
         </div>
       </section>
 
@@ -185,11 +199,11 @@
               <p>4-Sprint Master plan and Definition of Done.</p>
             </div>
           </a>
-          <a href="/docs/Sprint-3.md" target="_blank" class="doc-card">
+          <a href="/docs/Sprint-4.md" target="_blank" class="doc-card">
             <div class="doc-icon">📋</div>
             <div class="doc-meta">
-              <h3>Sprint 3 Backlog</h3>
-              <p>Autonomous Agent loop (Issue -> Fix -> PR).</p>
+              <h3>Sprint 4 Backlog</h3>
+              <p>Autonomy, Morning Digest & PR Code Reviews.</p>
             </div>
           </a>
         </div>
