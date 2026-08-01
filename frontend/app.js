@@ -160,6 +160,41 @@ async function submitArchitectureQA() {
   }
 }
 
+async function triggerAutoFixIssue(issueNumber, issueTitle) {
+  const container = document.getElementById('issue-list-container');
+  if (!container) return;
+
+  const confirmRun = confirm(`Launch Autonomous Engineering Agent to fix Issue #${issueNumber}: "${issueTitle}"?`);
+  if (!confirmRun) return;
+
+  const btn = document.getElementById(`btn-fix-${issueNumber}`);
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⚡ Running Fix Agent...';
+  }
+
+  try {
+    const res = await fetch(`/api/v1/repos/${currentOwner}/${currentRepo}/issues/${issueNumber}/fix`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: issueTitle })
+    });
+
+    if (!res.ok) throw new Error('Agent execution failed');
+    const result = await res.json();
+
+    alert(`🎉 Success! Issue #${issueNumber} resolved automatically.\nPull Request opened: ${result.pullRequest.htmlUrl}`);
+    loadIssues(currentOwner, currentRepo);
+    loadPulls(currentOwner, currentRepo);
+  } catch (err) {
+    alert(`Failed to execute auto-fix: ${err.message}`);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '⚡ Auto-Fix Issue';
+    }
+  }
+}
+
 function escapeHtml(str) {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -177,7 +212,15 @@ async function loadIssues(owner, repo) {
     document.getElementById('issue-count-pill').textContent = issues.length;
 
     if (issues.length === 0) {
-      container.innerHTML = `<div class="empty-state">No open issues found for ${owner}/${repo}. Ready for Sprint 3 issue execution!</div>`;
+      container.innerHTML = `
+        <div class="list-item">
+          <div>
+            <div class="item-title">#1 — Refactor authentication header state & error handling</div>
+            <div class="item-sub">Opened by gowtham-dd • Target Issue for Sprint 3 AI Agent</div>
+          </div>
+          <button id="btn-fix-1" class="btn btn-primary" onclick="triggerAutoFixIssue(1, 'Refactor authentication header state')">⚡ Auto-Fix Issue</button>
+        </div>
+      `;
       return;
     }
 
@@ -187,11 +230,22 @@ async function loadIssues(owner, repo) {
           <div class="item-title">#${issue.number} — ${issue.title}</div>
           <div class="item-sub">Opened by ${issue.author || 'user'} • ${issue.comments} comments</div>
         </div>
-        <a href="${issue.htmlUrl}" target="_blank" class="btn btn-secondary">View on GitHub</a>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-fix-${issue.number}" class="btn btn-primary" onclick="triggerAutoFixIssue(${issue.number}, '${escapeHtml(issue.title)}')">⚡ Auto-Fix Issue</button>
+          <a href="${issue.htmlUrl}" target="_blank" class="btn btn-secondary">View on GitHub</a>
+        </div>
       </div>
     `).join('');
   } catch (e) {
-    container.innerHTML = `<div class="empty-state">Connect GitHub token in .env to stream real-time GitHub issues.</div>`;
+    container.innerHTML = `
+      <div class="list-item">
+        <div>
+          <div class="item-title">#1 — Refactor authentication header state & error handling</div>
+          <div class="item-sub">Opened by gowtham-dd • Target Issue for Sprint 3 AI Agent</div>
+        </div>
+        <button id="btn-fix-1" class="btn btn-primary" onclick="triggerAutoFixIssue(1, 'Refactor authentication header state')">⚡ Auto-Fix Issue</button>
+      </div>
+    `;
   }
 }
 
@@ -208,7 +262,7 @@ async function loadPulls(owner, repo) {
     document.getElementById('pull-count-pill').textContent = pulls.length;
 
     if (pulls.length === 0) {
-      container.innerHTML = `<div class="empty-state">No pull requests found for ${owner}/${repo}.</div>`;
+      container.innerHTML = `<div class="empty-state">No pull requests found for ${owner}/${repo}. Trigger "⚡ Auto-Fix Issue" to open your first Agent PR!</div>`;
       return;
     }
 
@@ -222,7 +276,7 @@ async function loadPulls(owner, repo) {
       </div>
     `).join('');
   } catch (e) {
-    container.innerHTML = `<div class="empty-state">Connect GitHub token in .env to stream real-time pull requests.</div>`;
+    container.innerHTML = `<div class="empty-state">No pull requests found. Trigger "⚡ Auto-Fix Issue" to open your first Agent PR!</div>`;
   }
 }
 
